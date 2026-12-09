@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabic-enterprise-rag-os"
+version = "1.0.0"
+description = "Private Arabic Enterprise RAG & Knowledge OS for Egypt & GCC — Arabic NLP, MENA PII Guard, Strict RBAC Hybrid Search (BM25 + TF-IDF Cosine + RRF), and Offline/Local LLM Grounding."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Eng. Ibrahim Elghazaly", email = "madonamero8@gmail.com" }
+]
+keywords = ["arabic-nlp", "rag", "enterprise-ai", "local-llm", "ollama", "mena", "privacy", "rbac", "pii-redaction", "learn-ai-academy"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+pdf = ["pypdf>=4.0.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+arabic-rag-os = "arabic_rag_os.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/madonamero8-ship-it/arabic-enterprise-rag-os"
+Repository = "https://github.com/madonamero8-ship-it/arabic-enterprise-rag-os"
+Academy = "https://tantajobs.com"
+ForAgents = "https://tantajobs.com/for-agents"
+
+[tool.setuptools.packages.find]
+where = ["src"]

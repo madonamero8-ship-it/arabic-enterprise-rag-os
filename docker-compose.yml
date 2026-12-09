@@ -1,0 +1,39 @@
+services:
+  arabic-rag-os:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: arabic-enterprise-rag-os
+    ports:
+      - "${RAG_PORT:-8080}:8080"
+    environment:
+      RAG_HOST: "0.0.0.0"
+      RAG_PORT: "8080"
+      RAG_LLM_PROVIDER: "${RAG_LLM_PROVIDER:-extractive}"
+      RAG_PII_ENABLED: "${RAG_PII_ENABLED:-true}"
+      RAG_PII_MODE: "${RAG_PII_MODE:-irreversible}"
+      RAG_AUDIT_LOG_PATH: "/app/data/audit.jsonl"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://ollama:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:7b-instruct}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+    volumes:
+      - ./sample_docs:/app/sample_docs:ro
+      - rag_os_data:/app/data
+    restart: unless-stopped
+
+  # Optional On-Premise Local LLM Service (enable via: docker compose --profile ollama up -d)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: arabic-rag-ollama
+    profiles:
+      - ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  rag_os_data:
+  ollama_models:

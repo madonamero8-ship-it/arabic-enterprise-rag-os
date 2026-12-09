@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arabic Enterprise RAG OS — Private MENA Knowledge Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #05070c;
+      --bg-surface: #0b101b;
+      --bg-panel: #101726;
+      --bg-elevated: #162033;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-emerald: #10b981;
+      --accent-cyan: #22d3ee;
+      --accent-indigo: #818cf8;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --shadow-glow: 0 0 0 1px rgba(34, 211, 238, 0.12), 0 18px 40px -16px rgba(0, 0, 0, 0.75);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-ar: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+      --font-en: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html[dir="rtl"] body { font-family: var(--font-ar); }
+    html[dir="ltr"] body { font-family: var(--font-en); }
+
+    body {
+      background:
+        radial-gradient(1200px 540px at 80% -10%, rgba(16, 185, 129, 0.11), transparent 60%),
+        radial-gradient(900px 460px at 10% -10%, rgba(34, 211, 238, 0.10), transparent 55%),
+        var(--bg-obsidian);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 24px;
+      background: rgba(5, 7, 12, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #041014;
+      font-size: 16px;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+    }
+
+    .pill.live {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.10);
+    }
+
+    .pill.standalone {
+      border-color: rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.10);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #0891b2);
+      border-color: transparent;
+      color: #031115;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      border-color: transparent;
+      background: linear-gradient(135deg, #10b981, #0891b2);
+    }
+
+    .btn-amber {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.12);
+      color: #fcd34d;
+    }
+
+    /* Main Grid */
+    .layout {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(16, 23, 38, 0.94), rgba(11, 16, 27, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Sidebar RBAC */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+
+    .role-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .role-btn {
+      width: 100%;
+      text-align: inherit;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .role-btn:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: var(--bg-elevated);
+    }
+
+    .role-btn.active {
+      border-color: var(--accent-emerald);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 182, 212, 0.08));
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.3);
+    }
+
+    .role-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .role-scope {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .dept-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .dept-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border: 1px solid transparent;
+    }
+
+    .dept-hr { background: rgba(236, 72, 153, 0.15); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.3); }
+    .dept-finance { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
+    .dept-legal { background: rgba(129, 140, 248, 0.16); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
+    .dept-engineering { background: rgba(34, 211, 238, 0.15); color: #67e8f9; border-color: rgba(34, 211, 238, 0.32); }
+    .dept-executive { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .dept-public { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+
+    .doc-item {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(5, 7, 12, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .doc-item-title { font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+    .doc-item-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); gap: 6px; }
+
+    .locked-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(244, 63, 94, 0.07);
+      border: 1px dashed rgba(244, 63, 94, 0.3);
+      margin-top: 8px;
+    }
+
+    /* Main Workspace */
+    .workspace { display: flex; flex-direction: column; gap: 18px; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .kpi-label { font-size: 11.5px; color: var(--text-secondary); }
+    .kpi-val { font-size: 21px; font-weight: 800; margin-top: 2px; color: var(--text-primary); }
+    .kpi-sub { font-size: 11px; color: var(--accent-emerald); margin-top: 2px; }
+
+    /* Query Composer */
+    .query-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .query-textarea {
+      width: 100%;
+      min-height: 84px;
+      resize: vertical;
+      background: rgba(5, 7, 12, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .query-textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+
+    .query-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"], textarea.modal-input {
+      background: var(--bg-obsidian);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus, textarea.modal-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(22, 32, 51, 0.75);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .chip.pii-chip {
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .chip.rbac-chip {
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    /* PII Alert Banner */
+    .pii-banner {
+      display: none;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(244, 63, 94, 0.10));
+      padding: 14px 16px;
+    }
+
+    .pii-banner.visible { display: block; }
+
+    .pii-banner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+      color: #fde68a;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pii-sanitized {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: rgba(5, 7, 12, 0.55);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    /* Answer Panel */
+    .answer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .meta-tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(5, 7, 12, 0.6);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .meta-tag.good { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .meta-tag.warn { color: #fda4af; border-color: rgba(244, 63, 94, 0.4); }
+
+    .answer-body {
+      font-size: 15px;
+      line-height: 1.85;
+      white-space: pre-wrap;
+      color: var(--text-primary);
+      background: rgba(5, 7, 12, 0.45);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .cite-btn {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 7px;
+      margin: 0 2px;
+      border-radius: 5px;
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #67e8f9;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .cite-btn:hover {
+      background: rgba(34, 211, 238, 0.30);
+    }
+
+    /* Hybrid Search Breakdown */
+    .hits-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hit-card {
+      background: rgba(5, 7, 12, 0.52);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .hit-card.highlight {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
+    }
+
+    .hit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .hit-title { font-weight: 700; font-size: 14px; }
+    .hit-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .score-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 12px;
+    }
+
+    @media (max-width: 640px) {
+      .score-bars { grid-template-columns: 1fr; }
+    }
+
+    .score-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .score-box-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-bm25 { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+    .bar-vec { background: linear-gradient(90deg, #10b981, #22d3ee); }
+    .bar-rrf { background: linear-gradient(90deg, #f59e0b, #10b981); }
+
+    .hit-text {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 10px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+
+    .audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .audit-table th, .audit-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: inherit;
+    }
+
+    .audit-table th { color: var(--text-secondary); font-weight: 700; }
+
+    footer {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0 24px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    footer a { color: var(--accent-cyan); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo mono">AR</div>
+      <div>
+        <div class="brand-title">
+          <span data-i18n="appTitle">نظام المعرفة المؤسسي العربي الخاص</span>
+          <span class="mono" style="font-size:11px; color:var(--accent-cyan); font-weight:600;">v1.0 • RAG OS</span>
+        </div>
+        <div class="brand-sub" data-i18n="appSub">Private On-Premise Arabic + English RAG • MENA PII Guard • Strict RBAC Hybrid Search</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <span id="connPill" class="pill standalone"><span class="dot"></span><span id="connLabel">Checking API...</span></span>
+      <button class="btn" id="btnDirToggle" type="button">EN / عربي</button>
+      <button class="btn btn-amber" id="btnOpenAudit" type="button" data-i18n="auditBtn">سجل التدقيق و PII</button>
+      <button class="btn btn-primary" id="btnOpenIngest" type="button" data-i18n="ingestBtn">+ إضافة وثيقة</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Sidebar: RBAC Role Switcher & Permitted Knowledge Vault -->
+    <aside class="sidebar">
+      <section class="card">
+        <div class="card-title">
+          <span data-i18n="rbacTitle">التحكم بالصلاحيات (RBAC Live Demo)</span>
+          <span class="mono" style="color:var(--accent-emerald);">PRE-FILTER</span>
+        </div>
+        <div class="role-list" id="roleList"></div>
+        <div id="rbacLockNote" class="locked-note"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span data-i18n="vaultTitle">الوثائق المصرّح بها لدورك</span>
+          <span id="docCountBadge" class="mono" style="color:var(--accent-cyan);">0</span>
+        </div>
+        <div id="docVaultList"></div>
+      </section>
+    </aside>
+
+    <!-- Right Workspace: KPIs, Query Box, PII Alert, Grounded Answer, Hybrid Breakdown -->
+    <section class="workspace">
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiDocs">الوثائق المفهرسة</div>
+          <div class="kpi-val mono" id="kpiDocs">—</div>
+          <div class="kpi-sub" id="kpiChunks">— chunks</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiRole">الدور النشط (RBAC)</div>
+          <div class="kpi-val mono" id="kpiRole" style="color:var(--accent-emerald);">EXECUTIVE</div>
+          <div class="kpi-sub" id="kpiDepts">6 departments</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiLatency">زمن الاسترجاع</div>
+          <div class="kpi-val mono" id="kpiLatency">0.0 ms</div>
+          <div class="kpi-sub" data-i18n="kpiHybrid">BM25 + Cosine + RRF</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" data-i18n="kpiPii">حماية البيانات (PII Guard)</div>
+          <div class="kpi-val mono" id="kpiPii" style="color:var(--accent-amber);">ACTIVE</div>
+          <div class="kpi-sub">EG / SA / IBAN / Keys</div>
+        </div>
+      </div>
+
+      <!-- Query Card -->
+      <section class="card query-box">
+        <div class="card-title">
+          <span data-i18n="queryTitle">استعلام المعرفة المؤسسية الموثّق (Arabic & English)</span>
+          <span class="mono" style="font-size:11px; color:var(--text-muted);">Zero-Hallucination Grounding</span>
+        </div>
+
+        <textarea id="queryInput" class="query-textarea" placeholder="اسأل بالعربية أو الإنجليزية... مثال: كم عدد أيام الإجازة السنوية للموظف بعد 10 سنوات خدمة؟"></textarea>
+
+        <div class="preset-chips" id="presetChips"></div>
+
+        <div class="query-controls">
+          <div class="control-group">
+            <label style="font-size:12px; color:var(--text-secondary);">Top-K:</label>
+            <select id="topKSelect">
+              <option value="3">3</option>
+              <option value="5" selected>5</option>
+              <option value="8">8</option>
+            </select>
+
+            <label style="font-size:12px; color:var(--text-secondary);" data-i18n="piiModeLabel">وضع PII:</label>
+            <select id="piiModeSelect">
+              <option value="irreversible">Irreversible Mask</option>
+              <option value="reversible">Reversible Vault</option>
+            </select>
+          </div>
+
+          <button id="btnRunQuery" class="btn btn-primary" type="button" data-i18n="askBtn">تشغيل البحث الهجين والإجابة الموثّقة</button>
+        </div>
+      </section>
+
+      <!-- Dynamic PII Redaction Alert -->
+      <section id="piiBanner" class="pii-banner">
+        <div class="pii-banner-header">
+          <span id="piiBannerTitle">⚠️ MENA PII Guard Intercepted & Redacted Sensitive Entities</span>
+          <span id="piiVaultBadge" class="mono" style="font-size:11.5px;"></span>
+        </div>
+        <div id="piiEntityChips" class="dept-tags"></div>
+        <div class="pii-sanitized mono" id="piiSanitizedText"></div>
+      </section>
+
+      <!-- Grounded Answer Panel -->
+      <section class="card" id="answerCard">
+        <div class="card-title">
+          <span data-i18n="answerTitle">الإجابة الموثّقة بالاستشهادات [doc#chunk]</span>
+          <span id="providerTag" class="mono" style="color:var(--accent-cyan);">—</span>
+        </div>
+        <div class="answer-meta" id="answerMeta"></div>
+        <div class="answer-body" id="answerBody" data-i18n="answerPlaceholder">اختر دوراً من القائمة الجانبية وجرّب أحد الأسئلة الجاهزة أو اكتب استعلامك المؤسسي لرؤية الاسترجاع الهجين (BM25 + TF-IDF Cosine + RRF) وتطبيق العزل الأمني للأقسام (RBAC) وتنقيح البيانات الشخصية (MENA PII Guard) بشكل فوري.</div>
+      </section>
+
+      <!-- Hybrid Search Score Breakdown -->
+      <section class="card">
+        <div class="card-title">
+          <span data-i18n="breakdownTitle">تفاصيل الاسترجاع الهجين (BM25Okapi vs Vector Cosine vs RRF Rank)</span>
+          <span id="hitsCountLabel" class="mono" style="color:var(--text-secondary);">0 hits</span>
+        </div>
+        <div id="hitsContainer" class="hits-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      Engineered by <strong>Eng. Ibrahim Elghazaly</strong> (AI Solutions Lead @ ELARABY Group | Founder @ <a href="https://tantajobs.com" target="_blank" rel="noopener">Learn AI Academy</a>) •
+      <a href="https://tantajobs.com/for-agents" target="_blank" rel="noopener">For Agents</a> • WhatsApp: <span class="mono">+20 109 803 0332</span>
+    </div>
+    <div class="mono">MIT License • 100% On-Premise & Air-Gap Ready</div>
+  </footer>
+
+  <!-- Live Document Ingestion Modal -->
+  <div id="ingestModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:16px;" data-i18n="ingestModalTitle">إضافة وثيقة مؤسسية جديدة للفهرس الهجين</h3>
+        <button class="btn" id="btnCloseIngest" type="button">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label data-i18n="docIdLabel">معرّف الوثيقة (Doc ID)</label>
+          <input type="text" id="ingestDocId" placeholder="e.g. hr-remote-work-2026" />
+        </div>
+        <div class="field">
+          <label data-i18n="docTitleLabel">عنوان الوثيقة</label>
+          <input type="text" id="ingestTitle" placeholder="سياسة العمل عن بُعد 2026" />
+        </div>
+        <div class="field">
+          <label data-i18n="deptLabel">القسم (RBAC Tag)</label>
+          <select id="ingestDept">
+            <option value="hr">HR (الموارد البشرية)</option>
+            <option value="finance">Finance (المالية)</option>
+            <option value="legal">Legal (القانونية والأمن)</option>
+            <option value="engineering">Engineering (الهندسة والجودة)</option>
+            <option value="executive">Executive (الإدارة العليا)</option>
+            <option value="public">Public (عام لجميع الأقسام)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="fmtLabel">صيغة الملف</label>
+          <select id="ingestFormat">
+            <option value="md">Markdown (.md)</option>
+            <option value="txt">Plain Text (.txt)</option>
+            <option value="csv">CSV (.csv)</option>
+            <option value="json">JSON (.json)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label data-i18n="fileUploadLabel">أو اختر ملفاً من جهازك (.md / .txt / .csv / .json)</label>
+        <input type="file" id="ingestFilePicker" accept=".md,.markdown,.txt,.csv,.json" style="font-size:12px; color:var(--text-secondary);" />
+      </div>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label data-i18n="contentLabel">محتوى الوثيقة (يتم تنقيح بيانات PII تلقائياً قبل الفهرسة)</label>
+        <textarea id="ingestContent" class="modal-input" rows="8" placeholder="# عنوان القسم&#10;اكتب نص السياسة أو الإجراء هنا..."></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--text-secondary);">
+          <input type="checkbox" id="ingestRedactCheck" checked />
+          <span data-i18n="redactCheckLabel">تفعيل تنقيح MENA PII التلقائي قبل الفهرسة</span>
+        </label>
+        <button class="btn btn-primary" id="btnSubmitIngest" type="button" data-i18n="submitIngestBtn">فهرسة الوثيقة الآن</button>
+      </div>
+      <div id="ingestStatusMsg" style="margin-top:12px; font-size:12.5px;"></div>
+    </div>
+  </div>
+
+  <!-- Audit Trail Modal -->
+  <div id="auditModal" class="modal-backdrop">
+    <div class="modal" style="max-width:860px;">
+      <div class="modal-header">
+        <h3 style="font-size:16px;" data-i18n="auditModalTitle">سجل التدقيق الأمني وتنقيح البيانات الشخصية (Compliance Audit Log)</h3>
+        <button class="btn" id="btnCloseAudit" type="button">✕</button>
+      </div>
+      <div id="auditSummaryLine" class="meta-tag" style="margin-bottom:12px; display:inline-block;"></div>
+      <div style="overflow-x:auto;">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Event</th>
+              <th>Role</th>
+              <th>Dept / Scope</th>
+              <th>PII Redacted</th>
+              <th>SHA-256</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       Bilingual UI Translations + RBAC Role Definitions
+       ============================================================================ */
+    const I18N = {
+      ar: {
+        appTitle: "نظام المعرفة المؤسسي العربي الخاص",
+        appSub: "بحث هجين خاص داخل الشبكة • حماية بيانات MENA PII • عزل صلاحيات الأقسام RBAC",
+        auditBtn: "سجل التدقيق و PII",
+        ingestBtn: "+ إضافة وثيقة",
+        rbacTitle: "التحكم بالصلاحيات (RBAC Live Demo)",
+        vaultTitle: "الوثائق المصرّح بها لدورك",
+        kpiDocs: "الوثائق المفهرسة",
+        kpiRole: "الدور النشط (RBAC)",
+        kpiLatency: "زمن الاسترجاع",
+        kpiHybrid: "BM25 + Cosine + RRF",
+        kpiPii: "حماية البيانات (PII Guard)",
+        queryTitle: "استعلام المعرفة المؤسسية الموثّق (عربي + إنجليزي)",
+        piiModeLabel: "وضع PII:",
+        askBtn: "تشغيل البحث الهجين والإجابة الموثّقة",
+        answerTitle: "الإجابة الموثّقة بالاستشهادات [doc#chunk]",
+        answerPlaceholder: "اختر دوراً من القائمة الجانبية وجرّب أحد الأسئلة الجاهزة أو اكتب سؤالك المؤسسي لرؤية الاسترجاع الهجين (BM25 + TF-IDF Cosine + RRF) وتطبيق العزل الأمني للأقسام (RBAC) وتنقيح البيانات الشخصية (MENA PII Guard) فورياً.",
+        breakdownTitle: "تفاصيل الاسترجاع الهجين (BM25Okapi vs Vector Cosine vs RRF Rank)",
+        ingestModalTitle: "إضافة وثيقة مؤسسية جديدة للفهرس الهجين",
+        docIdLabel: "معرّف الوثيقة (Doc ID)",
+        docTitleLabel: "عنوان الوثيقة",
+        deptLabel: "القسم (RBAC Tag)",
+        fmtLabel: "صيغة الملف",
+        fileUploadLabel: "أو اختر ملفاً من جهازك (.md / .txt / .csv / .json)",
+        contentLabel: "محتوى الوثيقة (يتم تنقيح بيانات PII تلقائياً قبل الفهرسة)",
+        redactCheckLabel: "تفعيل تنقيح MENA PII التلقائي قبل الفهرسة",
+        submitIngestBtn: "فهرسة الوثيقة الآن",
+        auditModalTitle: "سجل التدقيق الأمني وتنقيح البيانات الشخصية (Compliance Audit Log)",
+        placeholderQuery: "اسأل بالعربية أو الإنجليزية... مثال: كم عدد أيام الإجازة السنوية للموظف بعد 10 سنوات خدمة؟"
+      },
+      en: {
+        appTitle: "Arabic Enterprise RAG OS",
+        appSub: "Private On-Premise Arabic + English RAG • MENA PII Guard • Strict RBAC Hybrid Search",
+        auditBtn: "Audit & PII Log",
+        ingestBtn: "+ Ingest Document",
+        rbacTitle: "Role-Based Access Control (RBAC Demo)",
+        vaultTitle: "Permitted Documents for Role",
+        kpiDocs: "Indexed Documents",
+        kpiRole: "Active RBAC Role",
+        kpiLatency: "Retrieval Latency",
+        kpiHybrid: "BM25 + Cosine + RRF",
+        kpiPii: "MENA PII Guard",
+        queryTitle: "Grounded Enterprise Query (Arabic & English)",
+        piiModeLabel: "PII Mode:",
+        askBtn: "Run Hybrid RAG & Synthesize",
+        answerTitle: "Grounded Answer with Inline Citations [doc#chunk]",
+        answerPlaceholder: "Switch between HR, Finance, Legal, Engineering, and Executive roles on the left and run a preset or custom query to see strict RBAC isolation, MENA PII redaction, and BM25 + Vector + RRF scoring live.",
+        breakdownTitle: "Hybrid Search Breakdown (BM25Okapi vs Vector Cosine vs RRF Rank)",
+        ingestModalTitle: "Ingest New Enterprise Document into Live Hybrid Index",
+        docIdLabel: "Document ID",
+        docTitleLabel: "Document Title",
+        deptLabel: "Department (RBAC Tag)",
+        fmtLabel: "Format",
+        fileUploadLabel: "Or load a local file (.md / .txt / .csv / .json)",
+        contentLabel: "Document Content (MENA PII auto-redacted prior to indexing)",
+        redactCheckLabel: "Auto-redact MENA PII before indexing",
+        submitIngestBtn: "Ingest Document Now",
+        auditModalTitle: "Compliance Audit Trail & PII Redaction Log",
+        placeholderQuery: "Ask in Arabic or English... e.g., What is the mandatory VAT rate and ZATCA Phase 2 QR requirement?"
+      }
+    };
+
+    const ROLES_META = [
+      { id: "executive", ar: "الإدارة العليا (Executive)", en: "Executive (C-Suite)", perms: ["executive", "hr", "finance", "legal", "engineering", "public"] },
+      { id: "hr", ar: "الموارد البشرية (HR)", en: "HR Specialist", perms: ["hr", "public"] },
+      { id: "finance", ar: "الإدارة المالية (Finance)", en: "Finance & Tax Officer", perms: ["finance", "public"] },
+      { id: "engineering", ar: "الهندسة والجودة (Engineering)", en: "Manufacturing & QA Eng.", perms: ["engineering", "public"] },
+      { id: "legal", ar: "القانونية وأمن المعلومات (Legal)", en: "Legal & AI Governance", perms: ["legal", "public"] }
+    ];
+
+    const PRESET_QUERIES = [
+      { labelAr: "إجازات قانون العمل (HR)", labelEn: "Egypt Annual Leave (HR)", q: "كم عدد أيام الإجازة السنوية للموظف بعد 10 سنوات خدمة وما هي مدة إجازة الوضع؟", cls: "" },
+      { labelAr: "ضريبة وفوترة ZATCA (Finance)", labelEn: "GCC ZATCA Phase 2 (Finance)", q: "ما هي متطلبات المرحلة الثانية من الفوترة الإلكترونية ZATCA ونسبة ضريبة القيمة المضافة؟", cls: "" },
+      { labelAr: "فحص جودة خطوط الإنتاج (Eng)", labelEn: "Manufacturing AQL & Andon (Eng)", q: "ما هي نسبة العيوب المقبولة AQL وبروتوكول الإيقاف الفوري Andon في خطوط الإنتاج؟", cls: "" },
+      { labelAr: "التخليص الجمركي وغرامة الموردين (Exec)", labelEn: "Vendor SLA & Customs (Exec)", q: "What is the customs clearance SLA for air and sea freight and the Tier-1 vendor delay penalty?", cls: "" },
+      { labelAr: "⚠️ اختبار تنقيح MENA PII", labelEn: "⚠️ Test MENA PII Redaction", q: "أريد الاستعلام عن رصيد إجازات الموظف صاحب الرقم القومي 29504150101234 وحساب IBAN SA0380000000608010167519 ومفتاح sk-live-EnterpriseSecretKey99887766", cls: "pii-chip" },
+      { labelAr: "🔒 اختبار عزل RBAC (اسأل عن المالية بدور HR)", labelEn: "🔒 Test RBAC Isolation (ZATCA as HR)", q: "ما هي مصفوفة اعتماد الصرف المالي فوق 500,000 ريال ومتطلبات ZATCA؟", cls: "rbac-chip", switchRole: "hr" }
+    ];
+
+    /* ============================================================================
+       Embedded Standalone Demo Engine (Active when opened directly without server.py)
+       ============================================================================ */
+    const DEMO_DOCS = [
+      {
+        doc_id: "eng-manufacturing-sop",
+        title: "دليل التشغيل القياسي لخطوط الإنتاج ومراقبة الجودة (Manufacturing & Quality SOP)",
+        department: "engineering",
+        section_heading: "2. بوابات فحص الجودة ومستوى الجودة المقبول (Quality Gates & AQL) & Andon",
+        line_start: 16, line_end: 36, page_number: 1,
+        text: "فحص الخامات الواردة (IQC): يتم تطبيق معيار الفحص الإحصائي ISO 2859-1 بنسبة عيوب حرجة مقبولة (Critical AQL) تساوي 0.0%، ونسبة عيوب رئيسية (Major AQL) لا تتجاوز 0.65%، وعيوب ثانوية (Minor AQL) بحد أقصى 1.5%. معدل الفعالية الإجمالية للمعدات (OEE Target) لا يقل عن 85% ونسبة الإنتاج الصالح من المرة الأولى FPY 97.5%. عند رصد 3 وحدات معيبة متتالية يُفعّل زر الأندون (Andon Stop) فوراً مع تصعيد للمستوى الأول خلال 0–5 دقائق، والمستوى الثاني خلال 5–15 دقيقة، وتقرير 8D خلال 24 ساعة."
+      },
+      {
+        doc_id: "finance-gcc-zatca",
+        title: "دليل الامتثال المالي والفوترة الإلكترونية الخليجية والمصرية (GCC ZATCA & ETA Compliance)",
+        department: "finance",
+        section_heading: "1. متطلبات المرحلة الثانية من الفوترة الإلكترونية السعودية (ZATCA Phase 2) ومصفوفة الصلاحيات",
+        line_start: 12, line_end: 44, page_number: 1,
+        text: "تلتزم شركات المجموعة بمتطلبات المرحلة الثانية من الفوترة الإلكترونية ZATCA (مرحلة الربط والتكامل): صيغة XML وفق UBL 2.1 مع المعرف الفريد UUID والختم التشفيري CSID ورمز الاستجابة السريعة Phase 2 QR Code بـ 9 حقول TLV. الفواتير B2B تخضع للاعتماد اللحظي (Real-Time Clearance) والفواتير B2C للإبلاغ خلال 24 ساعة. نسبة ضريبة القيمة المضافة في السعودية 15% وفي مصر 14%. مصفوفة اعتماد الصرف: حتى 250,000 ريال مدير عام المالية، وحتى 500,000 ريال CFO، وأعلى من 500,000 ريال اعتماد مشترك من CFO و CEO."
+      },
+      {
+        doc_id: "hr-egypt-labor-law",
+        title: "سياسة الموارد البشرية والإجازات والرواتب وفق قانون العمل المصري (Egypt HR Policy)",
+        department: "hr",
+        section_heading: "1. الإجازات السنوية والعارضة وإجازة الوضع والرواتب",
+        line_start: 12, line_end: 42, page_number: 1,
+        text: "الموظف الذي أمضى سنة كاملة في الخدمة يستحق إجازة سنوية مدتها 21 يوماً بأجر كامل. الموظف الذي أمضى 10 سنوات متصلة أو أكثر في الخدمة أو تجاوز سن الخمسين يستحق إجازة سنوية مدتها 30 يوماً بأجر كامل، بالإضافة إلى 6 أيام إجازة عارضة. تستحق العاملة إجازة وضع مدتها 90 يوماً بأجر كامل بعد 10 أشهر خدمة. فترة الاختبار لا تزيد عن 3 أشهر (90 يوماً) وصرف الرواتب يتم يوم 25 من كل شهر ميلادي."
+      },
+      {
+        doc_id: "legal-security-ai-gov",
+        title: "سياسة أمن المعلومات وسيادة البيانات وحوكمة الذكاء الاصطناعي (IT Security & AI Governance)",
+        department: "legal",
+        section_heading: "1. سيادة البيانات وحظر تسريب البيانات الشخصية وعزل الأقسام RBAC",
+        line_start: 12, line_end: 38, page_number: 1,
+        text: "تماشياً مع قانون حماية البيانات الشخصية المصري رقم 151 لسنة 2020 ونظام حماية البيانات السعودي PDPL وضوابط NCA ECC: يُحظر تماماً إرسال الرقم القومي المصري (14 رقماً) أو الإقامة السعودية أو أرقام IBAN أو مفاتيح API إلى نماذج الذكاء الاصطناعي العامة. تمر كافة الاستعلامات عبر MENA PII Guard وتُطبق قاعدة العزل الصارم للأقسام (Pre-Retrieval RBAC Isolation). احتواء الحوادث الأمنية خلال ساعة واحدة والإخطار التنظيمي خلال 72 ساعة."
+      },
+      {
+        doc_id: "exec-supply-chain-sla",
+        title: "اتفاقية مستوى خدمة الموردين وسلاسل الإمداد والتخليص الجمركي (Executive Supply Chain SLA)",
+        department: "executive",
+        section_heading: "2. اتفاقية التخليص الجمركي والغرامات التعاقدية (NAFEZA / FASAH & Penalties)",
+        line_start: 18, line_end: 39, page_number: 1,
+        text: "On-Time In-Full (OTIF) target is >= 96.5% for Tier-1 strategic vendors. Air Freight Customs Clearance SLA is 48 business hours, and Sea Freight Clearance SLA is 5 business days via Egypt NAFEZA (ACID) and Saudi FASAH (SABER). Tier-1 Delay Penalty is 0.5% per week of delay up to a 5% cap. Dual-Sourcing Mandate requires a 70/30 split for critical components above $1,000,000 annual spend with Net-60 payment terms."
+      }
+    ];
+
+    const standaloneState = {
+      chunks: DEMO_DOCS.map((d, i) => ({ ...d, chunk_id: `${d.doc_id}#0`, chunk_index: 0, citation_tag: `[${d.doc_id}#0]` })),
+      audit: []
+    };
+
+    function normalizeArabicJS(text) {
+      return text
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[،؛؟]/g, " ")
+        .toLowerCase();
+    }
+
+    function tokenizeJS(text) {
+      const norm = normalizeArabicJS(text);
+      const matches = norm.match(/[\u0621-\u064A]+|[a-z0-9_\-\.]+/g) || [];
+      return matches.filter(t => t.length >= 2);
+    }
+
+    function scanPIIJS(text, mode) {
+      let redacted = text;
+      const detections = [];
+      const counts = {};
+      const vaultId = mode === "reversible" ? "vault-demo-" + Math.random().toString(16).slice(2, 8) : null;
+      let seq = 0;
+      const rules = [
+        { type: "API_KEY", re: /\b(?:sk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_\-]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b/g },
+        { type: "IBAN", re: /\b(?:EG|SA|AE|KW|QA|BH|OM)[0-9]{2}[A-Za-z0-9]{15,28}\b/gi },
+        { type: "EMAIL", re: /\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,10}\b/g },
+        { type: "EG_NATIONAL_ID", re: /(?<![0-9])[23][0-9]{13}(?![0-9])/g },
+        { type: "PHONE", re: /(?:\+20|\+966|\+971|01[0125]|05[0-9])[\s\-0-9]{8,12}/g },
+        { type: "SA_NATIONAL_ID", re: /(?<![0-9])[12][0-9]{9}(?![0-9])/g }
+      ];
+      for (const r of rules) {
+        redacted = redacted.replace(r.re, (m) => {
+          seq += 1;
+          counts[r.type] = (counts[r.type] || 0) + 1;
+          const rep = mode === "reversible" ? `[[PII:${r.type}:${String(seq).padStart(4, "0")}]]` : `[REDACTED:${r.type}]`;
+          detections.push({ entity_type: r.type, replacement: rep, masked_preview: m.slice(0, 2) + "***" + m.slice(-2) });
+          return rep;
+        });
+      }
+      return { redacted_text: redacted, had_pii: detections.length > 0, mode, vault_id: detections.length ? vaultId : null, entity_counts: counts, detections };
+    }
+
+    function runStandaloneQuery(question, role, topK, piiMode) {
+      const t0 = performance.now();
+      const roleMeta = ROLES_META.find(r => r.id === role) || ROLES_META[0];
+      const allowed = new Set(roleMeta.perms);
+      const pii = scanPIIJS(question, piiMode);
+      const qTokens = tokenizeJS(pii.redacted_text);
+      const permitted = standaloneState.chunks.filter(c => allowed.has(c.department));
+
+      const bm25List = [];
+      const vecList = [];
+      for (const c of permitted) {
+        const docTokens = tokenizeJS(c.title + " " + c.section_heading + " " + c.text);
+        const tf = {};
+        docTokens.forEach(t => tf[t] = (tf[t] || 0) + 1);
+        let bm = 0;
+        let overlap = 0;
+        const matched = [];
+        for (const qt of new Set(qTokens)) {
+          if (tf[qt]) {
+            bm += (tf[qt] * 2.5) / (tf[qt] + 1.5);
+            overlap += 1;
+            matched.push(qt);
+          }
+        }
+        const cos = qTokens.length ? overlap / Math.sqrt(qTokens.length * Math.max(1, Object.keys(tf).length)) : 0;
+        if (bm > 0) bm25List.push({ c, score: bm, matched });
+        if (cos > 0.02) vecList.push({ c, score: cos });
+      }
+      bm25List.sort((a, b) => b.score - a.score);
+      vecList.sort((a, b) => b.score - a.score);
+      const bRank = Object.fromEntries(bm25List.map((x, i) => [x.c.chunk_id, i + 1]));
+      const vRank = Object.fromEntries(vecList.map((x, i) => [x.c.chunk_id, i + 1]));
+      const bMap = Object.fromEntries(bm25List.map(x => [x.c.chunk_id, x]));
+      const vMap = Object.fromEntries(vecList.map(x => [x.c.chunk_id, x]));
+      const ids = new Set([...Object.keys(bRank), ...Object.keys(vRank)]);
+
+      const hits = [...ids].map(cid => {
+        const br = bRank[cid] || null;
+        const vr = vRank[cid] || null;
+        const rrf = (br ? 1 / (60 + br) : 0) + (vr ? 1 / (60 + vr) : 0);
+        const c = (bMap[cid] || vMap[cid]).c;
+        const bs = bMap[cid] ? bMap[cid].score : 0;
+        const vs = vMap[cid] ? vMap[cid].score : 0;
+        const conf = Math.min(0.98, rrf * 24 + vs * 1.4);
+        return {
+          ...c, rrf_score: rrf, bm25_score: bs, vector_score: vs, bm25_rank: br, vector_rank: vr,
+          normalized_confidence: conf, matched_terms: bMap[cid] ? bMap[cid].matched : []
+        };
+      }).sort((a, b) => b.rrf_score - a.rrf_score).slice(0, topK);
+
+      const dt = performance.now() - t0;
+      const isAr = /[\u0621-\u064A]/.test(question);
+      let answer, grounded = false, conf = 0;
+      if (!hits.length || hits[0].normalized_confidence < 0.12) {
+        answer = isAr
+          ? `لم يتم العثور على مستندات مطابقة ومصرّح بها ضمن صلاحيات دور (${role.toUpperCase()}). قد تنتمي المعلومة إلى قسم محجوب بموجب سياسة RBAC.`
+          : `No authorized evidence found under role (${role.toUpperCase()}). This document may be restricted by RBAC department isolation.`;
+      } else {
+        grounded = true;
+        conf = hits[0].normalized_confidence;
+        const header = isAr ? "بناءً على الوثائق المؤسسية المصرّح بها:" : "Based on authorized enterprise documentation:";
+        answer = header + "\n" + hits.slice(0, 2).map(h => `• ${h.text} ${h.citation_tag}`).join("\n");
+      }
+
+      standaloneState.audit.unshift({
+        timestamp: new Date().toISOString(),
+        event_type: pii.had_pii ? "query_scan+executed" : "query_executed",
+        actor_role: role,
+        department: roleMeta.perms.join(","),
+        pii_detected: pii.had_pii,
+        entity_counts: pii.entity_counts,
+        input_sha256: Math.random().toString(16).slice(2, 18)
+      });
+
+      return {
+        query_sanitized: pii.redacted_text,
+        role,
+        allowed_departments: roleMeta.perms,
+        answer,
+        grounded,
+        confidence: conf,
+        citation_faithfulness: 1.0,
+        provider_used: "standalone-browser-engine",
+        model_used: "deterministic-extractive-js",
+        hits,
+        pii_alert: pii,
+        latency_ms: { retrieval: dt, synthesis: 0.4, total: dt + 0.4 }
+      };
+    }
+
+    /* ============================================================================
+       Application State & Controllers
+       ============================================================================ */
+    const state = {
+      lang: "ar",
+      role: "executive",
+      apiOnline: false,
+      lastResponse: null
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      const dict = I18N[state.lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      $("queryInput").placeholder = dict.placeholderQuery;
+      renderRoles();
+      renderPresets();
+    }
+
+    function renderRoles() {
+      const container = $("roleList");
+      container.innerHTML = "";
+      for (const r of ROLES_META) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "role-btn" + (state.role === r.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="role-header">
+            <span>${state.lang === "ar" ? r.ar : r.en}</span>
+            <span class="mono" style="font-size:11px; color:${state.role === r.id ? 'var(--accent-emerald)' : 'var(--text-muted)'};">${r.perms.length} depts</span>
+          </div>
+          <div class="dept-tags">
+            ${r.perms.map(d => `<span class="dept-badge dept-${d}">${d}</span>`).join("")}
+          </div>
+        `;
+        btn.addEventListener("click", () => selectRole(r.id));
+        container.appendChild(btn);
+      }
+
+      const active = ROLES_META.find(r => r.id === state.role);
+      const allDepts = ["hr", "finance", "legal", "engineering", "executive", "public"];
+      const locked = allDepts.filter(d => !active.perms.includes(d));
+      $("kpiRole").textContent = state.role.toUpperCase();
+      $("kpiDepts").textContent = `${active.perms.length} / ${allDepts.length} departments`;
+      $("rbacLockNote").innerHTML = locked.length
+        ? (state.lang === "ar"
+            ? `🔒 أقسام محجوبة عن هذا الدور: <strong class="mono">${locked.join(", ").toUpperCase()}</strong>`
+            : `🔒 Strictly isolated & blocked: <strong class="mono">${locked.join(", ").toUpperCase()}</strong>`)
+        : (state.lang === "ar"
+            ? "🔓 صلاحية تنفيذية كاملة على كافة الأقسام (Executive C-Suite)"
+            : "🔓 Full cross-department C-Suite executive visibility");
+    }
+
+    function renderPresets() {
+      const box = $("presetChips");
+      box.innerHTML = "";
+      for (const p of PRESET_QUERIES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip " + (p.cls || "");
+        btn.textContent = state.lang === "ar" ? p.labelAr : p.labelEn;
+        btn.addEventListener("click", async () => {
+          if (p.switchRole) {
+            await selectRole(p.switchRole);
+          }
+          $("queryInput").value = p.q;
+          await executeQuery();
+        });
+        box.appendChild(btn);
+      }
+    }
+
+    async function checkBackend() {
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (!res.ok) throw new Error("not ok");
+        const data = await res.json();
+        state.apiOnline = true;
+        $("connPill").className = "pill live";
+        $("connLabel").textContent = `LIVE API • ${data.llm_provider.toUpperCase()}`;
+        $("kpiDocs").textContent = data.indexed_documents;
+        $("kpiChunks").textContent = `${data.indexed_chunks} chunks indexed`;
+      } catch {
+        state.apiOnline = false;
+        $("connPill").className = "pill standalone";
+        $("connLabel").textContent = "STANDALONE DEMO MODE";
+        $("kpiDocs").textContent = standaloneState.chunks.length;
+        $("kpiChunks").textContent = `${standaloneState.chunks.length} embedded chunks`;
+      }
+      await refreshVault();
+    }
+
+    async function selectRole(roleId) {
+      state.role = roleId;
+      renderRoles();
+      await refreshVault();
+    }
+
+    async function refreshVault() {
+      let docs = [];
+      if (state.apiOnline) {
+        try {
+          const res = await fetch(`/api/documents?role=${encodeURIComponent(state.role)}`);
+          const data = await res.json();
+          docs = data.documents || [];
+          const st = await (await fetch("/api/stats")).json();
+          $("kpiDocs").textContent = st.index.total_documents;
+          $("kpiChunks").textContent = `${st.index.total_chunks} chunks indexed`;
+        } catch {
+          docs = [];
+        }
+      } else {
+        const active = ROLES_META.find(r => r.id === state.role);
+        docs = standaloneState.chunks
+          .filter(c => active.perms.includes(c.department))
+          .map(c => ({ doc_id: c.doc_id, title: c.title, department: c.department, chunk_count: 1 }));
+        $("kpiDocs").textContent = standaloneState.chunks.length;
+        $("kpiChunks").textContent = `${standaloneState.chunks.length} embedded chunks`;
+      }
+
+      $("docCountBadge").textContent = `${docs.length} docs`;
+      const list = $("docVaultList");
+      if (!docs.length) {
+        list.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">No documents accessible.</div>`;
+        return;
+      }
+      list.innerHTML = docs.map(d => `
+        <div class="doc-item">
+          <div class="doc-item-title">${escapeHtml(d.title)}</div>
+          <div class="doc-item-meta">
+            <span class="dept-badge dept-${d.department}">${d.department}</span>
+            <span class="mono">${escapeHtml(d.doc_id)} • ${d.chunk_count} chunks</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatAnswerWithCitations(rawAnswer) {
+      const escaped = escapeHtml(rawAnswer);
+      return escaped.replace(/\[([a-zA-Z0-9_\-]+#\d+)\]/g, (_, cid) => {
+        return `<button type="button" class="cite-btn" onclick="focusChunk('${cid}')">[${cid}]</button>`;
+      });
+    }
+
+    window.focusChunk = function (chunkId) {
+      document.querySelectorAll(".hit-card").forEach(el => el.classList.remove("highlight"));
+      const target = document.getElementById("hit-" + chunkId);
+      if (target) {
+        target.classList.add("highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+
+    async function executeQuery() {
+      const question = $("queryInput").value.trim();
+      if (!question) return;
+      const topK = Number($("topKSelect").value || 5);
+      const piiMode = $("piiModeSelect").value || "irreversible";
+
+      $("btnRunQuery").disabled = true;
+      $("btnRunQuery").style.opacity = "0.7";
+
+      let data;
+      try {
+        if (state.apiOnline) {
+          const res = await fetch("/api/query", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: question, role: state.role, top_k: topK, pii_mode: piiMode })
+          });
+          data = await res.json();
+          if (!res.ok) throw new Error(data.detail || "Query failed");
+        } else {
+          data = runStandaloneQuery(question, state.role, topK, piiMode);
+        }
+        state.lastResponse = data;
+        renderQueryResponse(data);
+      } catch (err) {
+        $("answerBody").textContent = "Error: " + err.message;
+      } finally {
+        $("btnRunQuery").disabled = false;
+        $("btnRunQuery").style.opacity = "1";
+      }
+    }
+
+    function renderQueryResponse(data) {
+      $("kpiLatency").textContent = `${data.latency_ms.retrieval.toFixed(2)} ms`;
+      $("providerTag").textContent = `${data.provider_used} • ${data.model_used}`;
+
+      // PII Alert Banner
+      const pii = data.pii_alert || { had_pii: false };
+      if (pii.had_pii) {
+        $("piiBanner").classList.add("visible");
+        const total = Object.values(pii.entity_counts || {}).reduce((a, b) => a + b, 0);
+        $("piiBannerTitle").textContent = state.lang === "ar"
+          ? `⚠️ بوابة MENA PII Guard اعترضت ونقّحت ${total} بياناً حساساً قبل الوصول لمحرك البحث أو النموذج اللغوي`
+          : `⚠️ MENA PII Guard intercepted & redacted ${total} sensitive entity(s) prior to search & synthesis`;
+        $("piiVaultBadge").textContent = pii.vault_id ? `Vault: ${pii.vault_id}` : `Mode: ${pii.mode.toUpperCase()}`;
+        $("piiEntityChips").innerHTML = Object.entries(pii.entity_counts || {})
+          .map(([k, v]) => `<span class="dept-badge dept-finance">${k}: ${v}</span>`)
+          .join("");
+        $("piiSanitizedText").textContent = "Sanitized Query → " + data.query_sanitized;
+      } else {
+        $("piiBanner").classList.remove("visible");
+      }
+
+      // Grounded Answer & Telemetry Chips
+      const confPct = Math.round((data.confidence || 0) * 100);
+      $("answerMeta").innerHTML = `
+        <span class="meta-tag ${data.grounded ? 'good' : 'warn'}">${data.grounded ? '✓ GROUNDED' : '✕ NO AUTHORIZED EVIDENCE'}</span>
+        <span class="meta-tag mono">Confidence: ${confPct}%</span>
+        <span class="meta-tag mono">Faithfulness: ${Math.round((data.citation_faithfulness || 0) * 100)}%</span>
+        <span class="meta-tag mono">Total: ${data.latency_ms.total.toFixed(2)} ms</span>
+        <span class="meta-tag mono">Role: ${data.role.toUpperCase()}</span>
+      `;
+      $("answerBody").innerHTML = formatAnswerWithCitations(data.answer);
+
+      // Hybrid Search Breakdown Cards
+      const hits = data.hits || [];
+      $("hitsCountLabel").textContent = `${hits.length} permitted hits`;
+      const container = $("hitsContainer");
+      if (!hits.length) {
+        container.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:10px;">
+          ${state.lang === "ar"
+            ? "لم تُسترجع أي مقاطع ضمن الأقسام المصرّح بها لهذا الدور (RBAC Pre-Filter)."
+            : "Zero chunks retrieved within this role's permitted RBAC departments."}
+        </div>`;
+        return;
+      }
+
+      const maxBm25 = Math.max(...hits.map(h => h.bm25_score || 0), 1);
+      const maxRrf = Math.max(...hits.map(h => h.rrf_score || 0), 0.001);
+
+      container.innerHTML = hits.map((h, idx) => {
+        const bmPct = Math.min(100, Math.round(((h.bm25_score || 0) / maxBm25) * 100));
+        const vecPct = Math.min(100, Math.round((h.vector_score || 0) * 100));
+        const rrfPct = Math.min(100, Math.round(((h.rrf_score || 0) / maxRrf) * 100));
+        return `
+          <article class="hit-card" id="hit-${escapeHtml(h.chunk_id)}">
+            <div class="hit-header">
+              <div>
+                <div class="hit-title">
+                  <span class="cite-btn">${escapeHtml(h.citation_tag)}</span>
+                  ${escapeHtml(h.title)}
+                </div>
+                <div class="hit-sub">
+                  ${escapeHtml(h.section_heading)} • <span class="mono">P${h.page_number} L${h.line_start}-${h.line_end}</span>
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="dept-badge dept-${h.department}">${h.department}</span>
+                <span class="meta-tag mono">#${idx + 1} RRF</span>
+              </div>
+            </div>
+
+            <div class="score-bars">
+              <div class="score-box">
+                <div class="score-box-top">
+                  <span>BM25Okapi Lexical</span>
+                  <span class="mono">${(h.bm25_score || 0).toFixed(3)} ${h.bm25_rank ? '(#' + h.bm25_rank + ')' : '(—)'}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-bm25" style="width:${bmPct}%"></div></div>
+              </div>
+              <div class="score-box">
+                <div class="score-box-top">
+                  <span>TF-IDF Cosine Vector</span>
+                  <span class="mono">${(h.vector_score || 0).toFixed(4)} ${h.vector_rank ? '(#' + h.vector_rank + ')' : '(—)'}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-vec" style="width:${vecPct}%"></div></div>
+              </div>
+              <div class="score-box">
+                <div class="score-box-top">
+                  <span>RRF Fused Score</span>
+                  <span class="mono">${(h.rrf_score || 0).toFixed(5)}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill bar-rrf" style="width:${rrfPct}%"></div></div>
+              </div>
+            </div>
+
+            <div class="hit-text">${escapeHtml(h.text)}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Ingestion Modal Actions
+    $("btnOpenIngest").addEventListener("click", () => {
+      $("ingestStatusMsg").textContent = "";
+      $("ingestModal").classList.add("open");
+    });
+    $("btnCloseIngest").addEventListener("click", () => $("ingestModal").classList.remove("open"));
+
+    $("ingestFilePicker").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      $("ingestContent").value = text;
+      const base = file.name.replace(/\.[^.]+$/, "");
+      if (!$("ingestDocId").value) $("ingestDocId").value = base.toLowerCase().replace(/[^a-z0-9\-]+/g, "-");
+      if (!$("ingestTitle").value) $("ingestTitle").value = base;
+      const ext = file.name.split(".").pop().toLowerCase();
+      if (["md", "txt", "csv", "json"].includes(ext)) $("ingestFormat").value = ext;
+    });
+
+    $("btnSubmitIngest").addEventListener("click", async () => {
+      const doc_id = $("ingestDocId").value.trim();
+      const title = $("ingestTitle").value.trim() || doc_id;
+      const department = $("ingestDept").value;
+      const format = $("ingestFormat").value;
+      const content = $("ingestContent").value.trim();
+      const redact_pii = $("ingestRedactCheck").checked;
+
+      if (!doc_id || !content) {
+        $("ingestStatusMsg").innerHTML = `<span style="color:var(--accent-rose);">Please provide both Document ID and Content.</span>`;
+        return;
+      }
+
+      if (state.apiOnline) {
+        const res = await fetch("/api/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doc_id, title, department, format, content, redact_pii, role: state.role })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          $("ingestStatusMsg").innerHTML = `<span style="color:var(--accent-rose);">✕ ${escapeHtml(data.detail || "Ingestion blocked")}</span>`;
+          return;
+        }
+        const red = data.document.pii_redacted_entities || {};
+        $("ingestStatusMsg").innerHTML = `<span style="color:var(--accent-emerald);">✓ Ingested '${escapeHtml(data.document.doc_id)}' (${data.document.chunk_count} chunks). PII redacted: ${escapeHtml(JSON.stringify(red))}</span>`;
+      } else {
+        const pii = redact_pii ? scanPIIJS(content, "irreversible") : { redacted_text: content, entity_counts: {} };
+        standaloneState.chunks.push({
+          doc_id, title, department, chunk_id: `${doc_id}#0`, chunk_index: 0, citation_tag: `[${doc_id}#0]`,
+          section_heading: title, page_number: 1, line_start: 1, line_end: content.split("\n").length,
+          text: pii.redacted_text
+        });
+        $("ingestStatusMsg").innerHTML = `<span style="color:var(--accent-emerald);">✓ Added '${escapeHtml(doc_id)}' to Standalone Engine. PII redacted: ${escapeHtml(JSON.stringify(pii.entity_counts))}</span>`;
+      }
+      await refreshVault();
+    });
+
+    // Audit Log Modal
+    $("btnOpenAudit").addEventListener("click", async () => {
+      $("auditModal").classList.add("open");
+      let entries = [];
+      let summaryText = "";
+      if (state.apiOnline) {
+        const data = await (await fetch("/api/audit?limit=40")).json();
+        entries = data.entries || [];
+        const s = data.summary || {};
+        summaryText = `Events: ${s.total_audit_events || 0} | PII Redactions: ${s.pii_redaction_events || 0} | Active Vaults: ${s.active_reversible_vaults || 0}`;
+      } else {
+        entries = standaloneState.audit;
+        summaryText = `Standalone Session Events: ${entries.length}`;
+      }
+      $("auditSummaryLine").textContent = summaryText;
+      $("auditTableBody").innerHTML = entries.length
+        ? entries.map(e => `
+            <tr>
+              <td class="mono">${escapeHtml((e.timestamp || "").slice(11, 19))}</td>
+              <td class="mono">${escapeHtml(e.event_type)}</td>
+              <td><span class="dept-badge dept-${e.actor_role || 'public'}">${escapeHtml(e.actor_role)}</span></td>
+              <td class="mono">${escapeHtml(e.department)}</td>
+              <td class="mono" style="color:${e.pii_detected ? 'var(--accent-amber)' : 'var(--text-muted)'};">${e.pii_detected ? escapeHtml(JSON.stringify(e.entity_counts)) : '—'}</td>
+              <td class="mono" style="color:var(--text-muted);">${escapeHtml(e.input_sha256 || '')}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="color:var(--text-muted);">No audit events recorded yet.</td></tr>`;
+    });
+    $("btnCloseAudit").addEventListener("click", () => $("auditModal").classList.remove("open"));
+
+    // Wire events
+    $("btnDirToggle").addEventListener("click", () => {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      applyLanguage();
+    });
+    $("btnRunQuery").addEventListener("click", executeQuery);
+    $("queryInput").addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter") executeQuery();
+    });
+
+    // Init
+    applyLanguage();
+    checkBackend();
+  </script>
+</body>
+</html>

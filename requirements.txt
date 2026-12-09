@@ -1,0 +1,7 @@
+# Core engine, Arabic NLP, MENA PII Guard, Hybrid Search (BM25 + TF-IDF Cosine + RRF),
+# RBAC, Grounded Extractive Synthesizer, and REST + SSE Server have ZERO mandatory
+# third-party dependencies (100% Python 3.10+ stdlib for air-gapped MENA deployments).
+#
+# Optional extras (uncomment if needed):
+# pypdf>=4.0.0        # Enable native PDF document ingestion
+# pytest>=8.0.0       # Optional pytest runner (tests also run cleanly with stdlib unittest)
